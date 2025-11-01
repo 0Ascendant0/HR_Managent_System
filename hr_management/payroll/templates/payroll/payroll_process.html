@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Process Payroll - HR Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-calculator"></i> Process Payroll</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>Payroll Processing</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="process_all" id="process_all" onchange="toggleEmployeeSelect()">
+                            <label class="form-check-label" for="process_all">
+                                Process payroll for all active employees
+                            </label>
+                        </div>
+                        <label class="form-label">Employee <span id="employee_required">*</span></label>
+                        <select class="form-select" name="employee" id="employee_select">
+                            <option value="">Select Employee</option>
+                            {% for emp in employees %}
+                                <option value="{{ emp.id }}">{{ emp.full_name }} ({{ emp.employee_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Pay Period Start *</label>
+                            <input type="date" class="form-control" name="pay_period_start" value="{{ pay_period_start }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Pay Period End *</label>
+                            <input type="date" class="form-control" name="pay_period_end" value="{{ pay_period_end }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Payment Date *</label>
+                        <input type="date" class="form-control" name="payment_date" value="{{ payment_date }}" required>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> The system will automatically calculate:
+                        <ul class="mb-0">
+                            <li>Base salary from employee record</li>
+                            <li>Days worked from attendance records</li>
+                            <li>Overtime hours and pay</li>
+                            <li>Tax deductions (10% of gross)</li>
+                            <li>Gross and net salary</li>
+                        </ul>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <a href="{% url 'payroll:payroll_list' %}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary" id="submit_btn">Process Payroll</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleEmployeeSelect() {
+    var checkbox = document.getElementById('process_all');
+    var select = document.getElementById('employee_select');
+    var required = document.getElementById('employee_required');
+    var submitBtn = document.getElementById('submit_btn');
+    
+    if (checkbox.checked) {
+        select.required = false;
+        select.disabled = true;
+        required.style.display = 'none';
+        submitBtn.textContent = 'Process Payroll for All Employees';
+    } else {
+        select.required = true;
+        select.disabled = false;
+        required.style.display = 'inline';
+        submitBtn.textContent = 'Process Payroll';
+    }
+}
+</script>
+{% endblock %}
+

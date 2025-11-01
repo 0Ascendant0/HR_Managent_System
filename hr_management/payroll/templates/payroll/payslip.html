@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslip - {{ payroll.employee.full_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none; }
+            body { padding: 20px; }
+        }
+        .payslip-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="text-center mb-3 no-print">
+            <button onclick="window.print()" class="btn btn-primary">Print Payslip</button>
+            <a href="{% url 'payroll:payroll_detail' payroll.pk %}" class="btn btn-secondary">Back</a>
+        </div>
+        
+        <div class="payslip-container">
+            <div class="text-center mb-4">
+                <h2>PAYSLIP</h2>
+                <p class="text-muted">HR Management System</p>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5>Employee Information</h5>
+                    <p><strong>Name:</strong> {{ payroll.employee.full_name }}</p>
+                    <p><strong>Employee ID:</strong> {{ payroll.employee.employee_id }}</p>
+                    <p><strong>Department:</strong> {{ payroll.employee.department.name|default:"-" }}</p>
+                    <p><strong>Position:</strong> {{ payroll.employee.position.title|default:"-" }}</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h5>Pay Period</h5>
+                    <p><strong>Period:</strong> {{ payroll.pay_period_start }} to {{ payroll.pay_period_end }}</p>
+                    <p><strong>Payment Date:</strong> {{ payroll.payment_date }}</p>
+                    <p><strong>Payslip #:</strong> {{ payroll.pk }}</p>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5 class="mb-3">Earnings</h5>
+                    <table class="table table-sm">
+                        <tr>
+                            <td>Base Salary</td>
+                            <td class="text-end">${{ payroll.base_salary|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td>Allowances</td>
+                            <td class="text-end">${{ payroll.allowances_total|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td>Overtime Pay</td>
+                            <td class="text-end">${{ payroll.overtime_pay|floatformat:2 }}</td>
+                        </tr>
+                        <tr class="table-primary">
+                            <td><strong>Gross Salary</strong></td>
+                            <td class="text-end"><strong>${{ payroll.gross_salary|floatformat:2 }}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="mb-3">Deductions</h5>
+                    <table class="table table-sm">
+                        <tr>
+                            <td>Tax</td>
+                            <td class="text-end">${{ payroll.deductions_total|floatformat:2 }}</td>
+                        </tr>
+                        {% for deduction in deductions %}
+                        <tr>
+                            <td>{{ deduction.deduction.name }}</td>
+                            <td class="text-end">${{ deduction.amount|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="table-danger">
+                            <td><strong>Total Deductions</strong></td>
+                            <td class="text-end"><strong>${{ payroll.deductions_total|floatformat:2 }}</strong></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="text-center border-top pt-4">
+                <h3>Net Pay: ${{ payroll.net_salary|floatformat:2 }}</h3>
+            </div>
+            
+            <div class="mt-4 pt-4 border-top">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Days Worked:</strong> {{ payroll.days_worked }}</p>
+                        <p><strong>Days Absent:</strong> {{ payroll.days_absent }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Hours Worked:</strong> {{ payroll.hours_worked }}</p>
+                        <p><strong>Overtime Hours:</strong> {{ payroll.overtime_hours }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4 text-muted">
+                <small>This is a computer-generated payslip. No signature required.</small>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

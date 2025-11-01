@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Payroll Detail - HR Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-cash-coin"></i> Payroll Detail</h1>
+    <a href="{% url 'payroll:payroll_payslip' payroll.pk %}" class="btn btn-primary" target="_blank">
+        <i class="bi bi-receipt"></i> View Payslip
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5>Employee Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Employee:</strong> {{ payroll.employee.full_name }}</p>
+                <p><strong>Employee ID:</strong> {{ payroll.employee.employee_id }}</p>
+                <p><strong>Department:</strong> {{ payroll.employee.department.name|default:"-" }}</p>
+                <p><strong>Position:</strong> {{ payroll.employee.position.title|default:"-" }}</p>
+            </div>
+        </div>
+        
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5>Pay Period</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Start Date:</strong> {{ payroll.pay_period_start }}</p>
+                <p><strong>End Date:</strong> {{ payroll.pay_period_end }}</p>
+                <p><strong>Payment Date:</strong> {{ payroll.payment_date }}</p>
+                <p><strong>Days Worked:</strong> {{ payroll.days_worked }}</p>
+                <p><strong>Days Absent:</strong> {{ payroll.days_absent }}</p>
+                <p><strong>Hours Worked:</strong> {{ payroll.hours_worked }}</p>
+                <p><strong>Overtime Hours:</strong> {{ payroll.overtime_hours }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-success text-white">
+                <h5>Earnings</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Base Salary:</td>
+                        <td class="text-end">${{ payroll.base_salary|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Allowances:</td>
+                        <td class="text-end">${{ payroll.allowances_total|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Overtime Pay:</td>
+                        <td class="text-end">${{ payroll.overtime_pay|floatformat:2 }}</td>
+                    </tr>
+                    <tr class="table-primary">
+                        <td><strong>Gross Salary:</strong></td>
+                        <td class="text-end"><strong>${{ payroll.gross_salary|floatformat:2 }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-3">
+            <div class="card-header bg-danger text-white">
+                <h5>Deductions</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Total Deductions:</td>
+                        <td class="text-end">${{ payroll.deductions_total|floatformat:2 }}</td>
+                    </tr>
+                    {% for deduction in deductions %}
+                    <tr>
+                        <td>{{ deduction.deduction.name }}:</td>
+                        <td class="text-end">${{ deduction.amount|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-3">
+            <div class="card-header bg-warning text-white">
+                <h5>Net Salary</h5>
+            </div>
+            <div class="card-body">
+                <h3 class="text-center">${{ payroll.net_salary|floatformat:2 }}</h3>
+                <p class="text-center text-muted mb-0">
+                    Status: 
+                    {% if payroll.status == 'paid' %}
+                        <span class="badge bg-success">Paid</span>
+                    {% elif payroll.status == 'processed' %}
+                        <span class="badge bg-info">Processed</span>
+                    {% else %}
+                        <span class="badge bg-warning">{{ payroll.get_status_display }}</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

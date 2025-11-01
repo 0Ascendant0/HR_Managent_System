@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - HR Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-4 border-bottom">
+    <h1 class="h2 mb-0" style="font-weight: 700; color: var(--dark);"><i class="bi bi-calendar-check me-2"></i> Attendance</h1>
+    <a href="{% url 'employees:attendance_create' %}" class="btn btn-primary">
+        <i class="bi bi-calendar-plus me-2"></i> Record Attendance
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" placeholder="Search employee..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <input type="date" class="form-control" name="date" value="{{ date_filter }}">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="status">
+                    <option value="">All Status</option>
+                    <option value="present" {% if status_filter == 'present' %}selected{% endif %}>Present</option>
+                    <option value="absent" {% if status_filter == 'absent' %}selected{% endif %}>Absent</option>
+                    <option value="late" {% if status_filter == 'late' %}selected{% endif %}>Late</option>
+                    <option value="half_day" {% if status_filter == 'half_day' %}selected{% endif %}>Half Day</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Attendance Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Employee</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Status</th>
+                        <th>Hours Worked</th>
+                        <th>Overtime</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in page_obj %}
+                    <tr>
+                        <td>{{ att.date }}</td>
+                        <td>{{ att.employee.full_name }}</td>
+                        <td>{{ att.check_in|default:"-" }}</td>
+                        <td>{{ att.check_out|default:"-" }}</td>
+                        <td>
+                            {% if att.status == 'present' %}
+                                <span class="badge bg-success">Present</span>
+                            {% elif att.status == 'absent' %}
+                                <span class="badge bg-danger">Absent</span>
+                            {% elif att.status == 'late' %}
+                                <span class="badge bg-warning">Late</span>
+                            {% else %}
+                                <span class="badge bg-info">Half Day</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ att.hours_worked }}</td>
+                        <td>{{ att.overtime_hours }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No attendance records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page=1">&laquo; First</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
